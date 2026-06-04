@@ -7,7 +7,7 @@ WORKDIR /app
 
 # Install deps first (cached unless package files change).
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
 # The backend URL is baked in at BUILD time (Vite inlines VITE_* vars).
 # The browser calls the backend, so this points at the host's published port.
