@@ -1,0 +1,30 @@
+# --- Secrets / environment ---
+.env
+*.local
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node / frontend ---
+node_modules/
+dist/
+
+# --- Runtime data ---
+backend/uploads/
+
+# --- Editor / OS / harness ---
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Study / reference material (not part of the deliverable) ---
+/architecture_guide.pdf
+/gen_ai_fs_take_home_assignemnt_chat.pdf

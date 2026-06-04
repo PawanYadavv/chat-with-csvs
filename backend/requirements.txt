@@ -1,0 +1,22 @@
+# Versions below are pinned to releases that ship prebuilt wheels for
+# Python 3.14 (older pins force a source build of pydantic-core and fail).
+
+# --- Web framework ---
+fastapi==0.136.3          # The API framework: routing, validation, OpenAPI docs
+uvicorn[standard]==0.48.0 # ASGI server that actually runs FastAPI
+
+# --- Config & settings ---
+pydantic==2.13.4          # Data validation + typed models (FastAPI is built on it)
+pydantic-settings==2.14.1 # Loads settings from environment variables / .env files
+python-dotenv==1.2.2      # Reads the local .env file during development
+
+# --- File upload & data handling ---
+python-multipart==0.0.20  # Lets FastAPI parse multipart/form-data (file uploads)
+pandas==2.3.3             # Loads CSVs into DataFrames; powers all analysis
+
+# --- LLM ---
+openai==2.41.0            # OpenAI SDK; used here for structured-output planning
+
+# NOTE: pandas, openai, plotly, python-multipart, etc. are intentionally
+# NOT added yet. We add each dependency only when the feature that needs it
+# is implemented. This keeps the skeleton small and the install fast.
