@@ -23,6 +23,7 @@ from app.models.chat import ChatMeta, ChatRequest, ChatResponse
 from app.services import analysis_executor, llm_planner, response_builder
 from app.services.analysis_executor import ExecutionError
 from app.services.llm_planner import PlanningError
+from app.store.conversation_store import get_conversation_store
 from app.store.schema_registry import SchemaRegistry, TableNotFoundError
 
 logger = get_logger(__name__)
@@ -47,9 +48,13 @@ def handle_chat(request: ChatRequest, registry: SchemaRegistry) -> ChatResponse:
         if not schemas:
             raise HTTPException(400, detail="None of the requested table_ids exist.")
 
-    # Stage 1: ask the LLM HOW to answer (schema in, plan out).
+    # Pull recent conversation so the planner can resolve follow-up questions.
+    conversations = get_conversation_store()
+    history = conversations.get(request.session_id)
+
+    # Stage 1: ask the LLM HOW to answer (schema + history in, plan out).
     try:
-        plan = llm_planner.plan(request.message, schemas)
+        plan = llm_planner.plan(request.message, schemas, history=history)
     except MissingAPIKeyError as exc:
         raise HTTPException(503, detail=str(exc))            # server not configured
     except PlanningError as exc:
@@ -64,7 +69,13 @@ def handle_chat(request: ChatRequest, registry: SchemaRegistry) -> ChatResponse:
         )
 
     # Stage 3: assemble the final text (+ chart) answer.
-    return response_builder.build(request.message, plan, result)
+    response = response_builder.build(request.message, plan, result)
+
+    # Record this turn so the NEXT question has context.
+    conversations.append(request.session_id, "user", request.message)
+    conversations.append(request.session_id, "assistant", response.text or "")
+
+    return response
 
 
 def _no_data_response(request: ChatRequest) -> ChatResponse:

@@ -33,21 +33,26 @@ class PlanningError(RuntimeError):
 def plan(
     question: str,
     schemas: dict[str, TableSchema],
+    history: list[dict[str, str]] | None = None,
     client: OpenAI | None = None,
 ) -> QueryPlan:
     """
     Ask the LLM how to answer `question` given the table `schemas`.
 
+    `history` is the recent conversation (prior user/assistant messages), used
+    so follow-up questions like "now break it down by category" make sense.
     `client` can be injected (e.g. a fake in tests); otherwise the shared
     OpenAI client is used.
     """
     client = client or get_openai_client()
     settings = get_settings()
 
-    messages = [
-        {"role": "system", "content": PLANNER_SYSTEM_PROMPT},
-        {"role": "user", "content": build_planner_user_message(question, schemas)},
-    ]
+    # system -> prior turns (for context) -> the current question.
+    messages = [{"role": "system", "content": PLANNER_SYSTEM_PROMPT}]
+    messages.extend(history or [])
+    messages.append(
+        {"role": "user", "content": build_planner_user_message(question, schemas)}
+    )
 
     # `parse` is OpenAI's structured-output helper: we pass our Pydantic model
     # as response_format, and the SDK returns a validated QueryPlan instance.

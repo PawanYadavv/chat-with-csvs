@@ -74,6 +74,31 @@ def test_plan_unwraps_structured_output():
     assert kwargs["response_format"] is QueryPlan
 
 
+def test_history_is_included_in_messages():
+    client = _fake_client(
+        QueryPlan(
+            tables=["reviews"], join_key=None, analysis_type="average",
+            value_column="rating", group_by=None, n=None,
+            chart_required=False, chart_type=None,
+        )
+    )
+    history = [
+        {"role": "user", "content": "average rating?"},
+        {"role": "assistant", "content": "The average rating is 4.1."},
+    ]
+
+    llm_planner.plan(
+        "now break it down by product", _schemas(), history=history, client=client
+    )
+
+    _, kwargs = client.chat.completions.parse.call_args
+    messages = kwargs["messages"]
+    assert messages[0]["role"] == "system"            # system first
+    assert messages[-1]["role"] == "user"             # current question last
+    # the earlier turn is in between
+    assert any("average rating?" in m["content"] for m in messages)
+
+
 def test_user_message_includes_schema_and_question():
     msg = build_planner_user_message("Top rated products?", _schemas())
     # The schema (table + column names) must be in the prompt...

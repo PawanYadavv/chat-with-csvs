@@ -162,6 +162,17 @@ npm run dev
 ```
 Open http://localhost:5173.
 
+### Or run everything with Docker (one command)
+```bash
+# from the project root; set your key first (PowerShell example):
+$env:OPENAI_API_KEY = "sk-..."
+docker compose up --build
+```
+- Frontend: http://localhost:5173
+- Backend:  http://localhost:8000
+
+`docker compose` reads `OPENAI_API_KEY` from your shell or a root `.env` file.
+
 ### Run the tests
 ```bash
 cd backend
@@ -240,11 +251,10 @@ This is a PoC, so scope is deliberately bounded:
   natural next step.
 - **In-memory storage** — uploaded data lives in RAM and is lost on restart.
   Fine for a PoC; production would use Redis / object storage.
-- **Stateless chat** — each question is independent (no conversation memory yet).
 
-## 9. Bonus items
-- **Multi-turn conversation:** not yet implemented (the `/chat` request already
-  carries a `session_id`; adding history to the planner prompt is the next step).
-- **Dockerfiles:** not yet included.
-
-Both are straightforward follow-ups given the current modular structure.
+## 9. Bonus items (implemented)
+- **Multi-turn conversation** ✅ — recent chat history is kept per session
+  ([conversation_store.py](backend/app/store/conversation_store.py)) and passed
+  to the planner, so follow-ups like *"now break it down by category"* work.
+- **Dockerfiles + docker-compose** ✅ — backend and frontend each have a
+  `Dockerfile`; `docker compose up --build` runs the whole stack.

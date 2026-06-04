@@ -1,0 +1,10 @@
+# Keep the build context (and image) small and free of secrets.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+sample_data/
+.env
+run.ps1
+README.md

@@ -1,0 +1,28 @@
+# Run the whole app with one command:  docker compose up --build
+#
+# The backend needs your OpenAI key. Provide it either by:
+#   * exporting it:           setx OPENAI_API_KEY "sk-..."   (then restart shell)
+#   * or a root .env file:    OPENAI_API_KEY=sk-...
+# Docker Compose automatically reads a .env file in this folder for ${...} below.
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      # Allow the dockerized frontend's origin to call the API.
+      CORS_ORIGINS: "http://localhost:5173"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Where the browser reaches the backend (the host's published port).
+        VITE_API_URL: "http://localhost:8000"
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend

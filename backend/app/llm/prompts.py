@@ -43,6 +43,10 @@ Follow these rules:
 
 Only use column and table names that appear in the provided schema. Never invent
 columns that are not listed.
+
+If earlier conversation turns are present, use them to resolve follow-up
+questions: e.g. "now break it down by category" means repeat the previous
+analysis but add the relevant group_by.
 """
 
 
